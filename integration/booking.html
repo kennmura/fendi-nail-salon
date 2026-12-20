@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book an appointment</title>
+</head>
+<body>
+  <!-- Copy this link into any website, replacing the example URL. -->
+  <a href="https://booking.example.com/book">Book an appointment</a>
+
+  <!-- For an inline calendar, copy this section instead. Replace both URLs.
+       On the booking deployment, allow the existing website's exact HTTPS
+       origin in BOOKING_EMBED_ORIGINS. Keep the link visible below the frame. -->
+  <section aria-labelledby="appointment-booking-title">
+    <h2 id="appointment-booking-title">Book an appointment</h2>
+    <iframe src="https://booking.example.com/book"
+            title="Choose a service, staff member and appointment time"
+            width="800" height="820" style="display:block;width:100%;border:0"
+            loading="lazy" referrerpolicy="no-referrer"></iframe>
+    <p><a href="https://booking.example.com/book">Open booking in a full page</a></p>
+  </section>
+</body>
+</html>

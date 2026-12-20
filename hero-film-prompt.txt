@@ -1,0 +1,18 @@
+01 / FULLY AI-GENERATED WALK-IN FILM
+Standalone prompt for Google Flow / Veo or a similar video tool
+
+Create a photorealistic, continuous 10-second beauty film, 4K, 24 fps, silent. Imagine an inviting neighborhood nail salon on Waverley Avenue in Watertown, Massachusetts, on a sunny afternoon. Generate the whole scene, including the storefront, interior, adult nail artist, adult client and manicure. This is an imagined setting for a brand film. No real person or exact building needs to be reproduced.
+
+0–2 seconds — Begin at eye level just outside a glass storefront. Afternoon light catches a brushed brass door handle. Through the glass, a row of nail colors comes into focus. Leave the upper center quiet for a title.
+
+2–4 seconds — The door swings inward. Glide through the opening in one smooth forward movement. Reveal warm ivory walls, pale oak manicure tables, sage upholstery, softly lit shelves of polish and a few pedicure chairs farther back. Keep the space intimate and believable.
+
+4–7 seconds — Drift toward the first manicure table. Pass a fan of color swatches and lower the camera to hand level. An artist gently supports the client's finger over a folded ivory towel. Bring the manicure into sharp focus. The nails are short ovals with a translucent base, a diagonal wash of cobalt blue and tiny flecks of gold foil.
+
+7–10 seconds — Move into a close-up as the artist draws a clear top coat from just above the cuticle to the tip in one steady stroke. The brush lifts. The client turns her hand slightly and a narrow reflection travels across the glossy blue and gold. Settle for the last second. Keep the manicure on the right in landscape and above center in portrait, leaving space for website copy and buttons.
+
+Use natural skin texture, realistic fingers and joints, physically accurate brush contact and consistent nail shapes, polish and lighting throughout. Keep the same hand and design through the final shot. Avoid extra fingers, fused hands, floating tools, polish on skin, abrupt focus changes, cuts, digital zoom, camera shake and people looking at the lens. No text, signs with lettering, logos, watermarks or audio. All typography will be added in HTML.
+
+Deliver two matching compositions, framed separately so the brush and nail stay visible in each.
+• 16:9 landscape — fendi-landscape.mp4
+• 9:16 portrait — fendi-portrait.mp4

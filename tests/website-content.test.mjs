@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { marked, nextMonday, owner, sessionCookie, startWorker } from './worker-fixture.mjs';
+
+test('admin additions reach the directory only when bookable, and photo edits reach the public site', async t => {
+  const studio = await startWorker();
+  t.after(studio.close);
+  const setup = await studio.request('/api/admin/setup', { method:'POST', headers:owner, body:{password:randomUUID()+randomUUID()} });
+  assert.equal(setup.status, 201);
+  const admin = {...owner,...marked,cookie:sessionCookie(setup),origin:studio.origin};
+  const adminPage = await studio.request('/admin',{headers:admin});
+  assert.equal(adminPage.status,200);
+  assert.ok((await adminPage.text()).includes('Website'));
+  const initial = await(await studio.request('/api/bootstrap?public=1')).json();
+  const newStaff = {name:'Mira',role:'Nail artist',color:'peach',active:true,weekly:[null,...Array.from({length:5},()=>({start:600,end:1020})),null],overrides:{}};
+  const created = await studio.request('/api/staff',{method:'POST',headers:admin,body:newStaff});
+  assert.equal(created.status,201);
+  const mira = (await created.json()).staff;
+  let directory = await(await studio.request('/team')).text();
+  assert.ok(!directory.includes('/team/mira-'+mira.id));
+  assert.equal((await studio.request('/team/mira-'+mira.id)).status,404);
+  const service = initial.services[0];
+  const assigned = await studio.request('/api/services/'+service.id,{method:'PUT',headers:admin,body:{...service,staffIds:[...service.staffIds,mira.id]}});
+  assert.equal(assigned.status,200);
+  const homepage = await(await studio.request('/')).text();
+  assert.ok(homepage.includes('Mira'));
+  assert.ok(homepage.includes('/team/mira-'+mira.id));
+  assert.ok(homepage.includes('Sample artists &amp; schedules'));
+  const edited = await studio.request('/api/services/'+service.id,{method:'PUT',headers:admin,body:{...service,name:'Custom manicure',price:34}});
+  assert.equal(edited.status,200);
+  const refreshed = await(await studio.request('/')).text();
+  assert.ok(refreshed.includes('Custom manicure'));
+  assert.ok(refreshed.includes('$34'));
+  assert.ok(!refreshed.includes('/team/mira-'+mira.id));
+  await studio.request('/api/services/'+service.id,{method:'PUT',headers:admin,body:{...service,staffIds:[...service.staffIds,mira.id]}});
+  directory = await(await studio.request('/team')).text();
+  assert.ok(directory.includes('Mira'));
+  const profile = await studio.request('/team/mira-'+mira.id);
+  assert.equal(profile.status,200);
+  assert.ok((await profile.text()).includes('book?staff='+mira.id));
+  const photo = await readFile(new URL('./fixtures/logo.jpg',import.meta.url));
+  const path = '/api/site-photo/team-'+mira.id;
+  assert.equal((await studio.request(path,{method:'PUT',headers:{...admin,'Content-Type':'image/jpeg'},rawBody:Buffer.alloc(2*1024*1024+1)})).status,413);
+  assert.equal((await studio.request(path,{method:'PUT',headers:{...admin,'Content-Type':'image/jpeg'},rawBody:photo})).status,204);
+  const publicPhoto = await studio.request(path);
+  assert.equal(publicPhoto.status,200);
+  assert.equal(publicPhoto.headers.get('Content-Type'),'image/jpeg');
+  assert.ok(Buffer.from(await publicPhoto.arrayBuffer()).equals(photo));
+  assert.ok((await(await studio.request('/team/mira-'+mira.id)).text()).includes(path));
+  for(const headers of [{}, {...admin,origin:'https://other.example.test'}]) {
+    assert.equal((await studio.request('/api/site-photo/hero',{method:'PUT',headers:{...headers,'Content-Type':'image/jpeg'},rawBody:photo})).status,403);
+  }
+  assert.equal((await studio.request('/api/site-photo/hero',{method:'PUT',headers:{...admin,'Content-Type':'image/jpeg'},rawBody:photo})).status,204);
+  assert.ok((await(await studio.request('/')).text()).includes('/api/site-photo/hero'));
+  assert.equal((await studio.request('/api/site-photo/hero')).status,200);
+  assert.equal((await studio.request('/api/site-photo/hero',{method:'DELETE',headers:admin})).status,204);
+  assert.equal((await studio.request('/api/site-photo/hero')).status,302);
+});
+
+test('phone visibility, staff availability, and expandable work galleries follow admin changes',async t=>{
+  const studio=await startWorker(); t.after(studio.close);
+  const setup=await studio.request('/api/admin/setup',{method:'POST',headers:owner,body:{password:randomUUID()+randomUUID()}});
+  assert.equal(setup.status,201);
+  const admin={...owner,...marked,cookie:sessionCookie(setup),origin:studio.origin};
+  const bootstrap=await(await studio.request('/api/bootstrap',{headers:admin})).json();
+  const linh=bootstrap.staff.find(person=>person.id==='linh-preview');
+  const save=body=>studio.request('/api/staff/linh-preview',{method:'PUT',headers:admin,body});
+  assert.equal((await save({...linh,phone:'(781) 555-0137',showPhone:false})).status,200);
+  assert.ok(!(await(await studio.request('/team')).text()).includes('555-0137'));
+  assert.ok(!(await(await studio.request('/team/linh')).text()).includes('555-0137'));
+  const shown=await save({...linh,phone:'(781) 555-0137',showPhone:true});
+  assert.equal(shown.status,200);
+  assert.ok((await(await studio.request('/team')).text()).includes('555-0137'));
+  assert.ok((await(await studio.request('/team/linh')).text()).includes('tel:7815550137'));
+  const publicStaff=(await(await studio.request('/api/bootstrap?public=1')).json()).staff;
+  assert.ok(!Object.hasOwn(publicStaff.find(person=>person.id==='linh-preview'),'phone'));
+  const date=nextMonday(bootstrap.today),service=bootstrap.services[0];
+  const slotsPath='/api/slots?'+new URLSearchParams({date,serviceId:service.id,public:'1'});
+  assert.ok((await(await studio.request(slotsPath)).json()).slots.some(slot=>slot.staffId===linh.id));
+  assert.equal((await save({...linh,phone:'(781) 555-0137',showPhone:true,overrides:{[date]:null}})).status,200);
+  assert.ok(!(await(await studio.request(slotsPath)).json()).slots.some(slot=>slot.staffId===linh.id));
+  const photo=await readFile(new URL('./fixtures/logo.jpg',import.meta.url));
+  for(const scope of ['general','linh-preview']) {
+    const added=await studio.request('/api/work-gallery/'+scope,{method:'POST',headers:{...admin,'Content-Type':'image/jpeg'},rawBody:photo});
+    assert.equal(added.status,201);
+    const item=(await added.json()).photo;
+    assert.equal((await studio.request(item.url)).status,200);
+    const page=scope==='general'?'/gallery':'/team/linh';
+    assert.ok((await(await studio.request(page)).text()).includes(item.url));
+    const listed=await(await studio.request('/api/work-gallery?scope='+scope)).json();
+    assert.equal(listed.photos.length,1);
+    assert.equal((await studio.request(item.url,{method:'DELETE',headers:admin})).status,204);
+    assert.ok(!(await(await studio.request(page)).text()).includes(item.url));
+  }
+});

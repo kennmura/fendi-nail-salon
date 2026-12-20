@@ -1,0 +1,14 @@
+.ra{color:#173b34;background:#faf8f2;border:1px solid #d1dacf;padding:clamp(1.1rem,2.4vw,2rem);font:400 .93rem/1.5 "DM Sans",Arial,Helvetica,sans-serif}
+.ra-home{margin-top:clamp(1.5rem,3vw,2.8rem);margin-bottom:clamp(1.5rem,3vw,2.8rem)}.ra-booking{margin:0 0 1.5rem;border-radius:10px}
+.ra-heading{display:flex;align-items:end;justify-content:space-between;gap:1rem;border-bottom:1px solid #d1dacf;padding-bottom:.8rem}
+.ra-heading span{display:block;margin-bottom:.35rem;color:#173b34;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
+.ra-heading h2{margin:0;font:400 clamp(1.55rem,2.8vw,2.5rem)/1.08 "Playfair Display",Georgia,"Times New Roman",serif;letter-spacing:-.025em}
+.ra a,.ra button{color:#173b34;text-decoration:underline;text-underline-offset:.2em}.ra button{border:0;background:none;cursor:pointer;font:inherit;padding:.2rem}
+.ra a:focus-visible,.ra button:focus-visible{outline:2px solid #173b34;outline-offset:3px}
+.ra-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr));gap:1rem;margin-top:1rem}
+.ra-item{min-width:0;padding:1rem;border:1px solid #d1dacf;background:#fff}
+.ra-item strong{display:block;font:400 1.4rem/1.15 "Playfair Display",Georgia,"Times New Roman",serif;overflow-wrap:anywhere}
+.ra-details{display:grid;gap:.35rem;margin-top:.8rem;color:#4d625a}.ra-details span{display:flex;align-items:center;gap:.5rem}.ra-details svg{flex:none;color:#385e51}
+.ra-actions{display:flex;align-items:center;margin-top:1rem}
+.ra-privacy,.ra-status{margin:.9rem 0 0;color:#4d625a;font-size:.82rem}.ra-status button{font-size:inherit}
+@media(max-width:40rem){.ra-heading{align-items:start}.ra-list{grid-template-columns:1fr}}
